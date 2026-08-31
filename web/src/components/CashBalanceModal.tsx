@@ -26,9 +26,9 @@ export function CashBalanceModal({
   const [err, setErr] = useState("");
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
       <form
-        className="w-full max-w-md rounded-2xl border border-line bg-ink-900 p-5 space-y-3"
+        className="w-full max-w-md panel rounded-2xl p-5 space-y-3"
         onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -62,7 +62,7 @@ export function CashBalanceModal({
           <label className="block text-xs text-mute">
             Portföy / hesap
             <input
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={provider}
               onChange={(e) => setProvider(e.target.value)}
               placeholder="Örn. MİDAS, GARANTİ"
@@ -72,7 +72,7 @@ export function CashBalanceModal({
           <label className="block text-xs text-mute">
             Portföy / hesap
             <select
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={provider}
               onChange={(e) => {
                 if (e.target.value === "__new__") {
@@ -95,7 +95,7 @@ export function CashBalanceModal({
             type="number"
             step="any"
             min={0}
-            className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+            className="field mt-1"
             value={amount}
             onChange={(e) => setAmount(Number(e.target.value))}
           />
@@ -103,8 +103,8 @@ export function CashBalanceModal({
 
         {err && <div className="text-xs text-loss">{err}</div>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className="text-sm text-mute" onClick={onClose}>Vazgeç</button>
-          <button disabled={busy} className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm">
+          <button type="button" className="btn-ghost" onClick={onClose}>Vazgeç</button>
+          <button disabled={busy} className="btn-primary">
             {busy ? "Kaydediliyor…" : "Kaydet"}
           </button>
         </div>

@@ -19,13 +19,14 @@ export function CandleChart({ candles, entry, stopLoss, takeProfit, current }: P
     if (!ref.current) return;
     const chart = createChart(ref.current, {
       layout: {
-        background: { type: ColorType.Solid, color: "#0c0d10" },
+        background: { type: ColorType.Solid, color: "transparent" },
         textColor: "#8b93a7",
+        fontFamily: "IBM Plex Mono, ui-monospace, monospace",
       },
-      grid: { vertLines: { color: "#1a1e27" }, horzLines: { color: "#1a1e27" } },
-      rightPriceScale: { borderColor: "#262b36" },
-      timeScale: { borderColor: "#262b36", timeVisible: true },
-      crosshair: { vertLine: { color: "#3d4658" }, horzLine: { color: "#3d4658" } },
+      grid: { vertLines: { color: "rgba(255,255,255,0.04)" }, horzLines: { color: "rgba(255,255,255,0.04)" } },
+      rightPriceScale: { borderColor: "rgba(255,255,255,0.06)" },
+      timeScale: { borderColor: "rgba(255,255,255,0.06)", timeVisible: true },
+      crosshair: { vertLine: { color: "rgba(94,234,212,0.35)" }, horzLine: { color: "rgba(94,234,212,0.35)" } },
       width: ref.current.clientWidth,
       height: 420,
     });
@@ -70,8 +71,8 @@ export function CandleChart({ candles, entry, stopLoss, takeProfit, current }: P
     add(entry, "#e6c36a", "Entry");
     add(stopLoss, "#f07178", "SL");
     add(takeProfit, "#3dd68c", "TP");
-    add(current, "#7dd3c0", "Last");
+    add(current, "#5eead4", "Last");
   }, [candles, entry, stopLoss, takeProfit, current]);
 
-  return <div ref={ref} className="w-full rounded-xl overflow-hidden border border-line" />;
+  return <div ref={ref} className="w-full rounded-xl overflow-hidden border border-white/[0.06] bg-ink-900/50" />;
 }

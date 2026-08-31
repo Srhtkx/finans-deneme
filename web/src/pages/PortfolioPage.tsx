@@ -4,6 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatMoney, formatPct, formatPrice, pnlClass, providerLabel } from "../lib/format";
 import { applyLivePrice, groupByProvider, providerKind, totalsOf } from "../lib/positions";
 import { AddPositionModal } from "../components/AddPositionModal";
+import { Loading } from "../components/Loading";
 import { CashBalanceModal } from "../components/CashBalanceModal";
 import { ClosePositionModal } from "../components/ClosePositionModal";
 import { EditPositionModal } from "../components/EditPositionModal";
@@ -13,7 +14,7 @@ import { useLiveSocket } from "../hooks/useLiveSocket";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { usePriceStore, type PositionRow } from "../stores/app";
 
-const COLORS = ["#7dd3c0", "#e6c36a", "#6ea8fe", "#c4b5fd", "#f07178", "#94a3b8", "#fb923c", "#34d399"];
+const COLORS = ["#5eead4", "#e6c36a", "#6ea8fe", "#c4b5fd", "#f07178", "#94a3b8", "#fb923c", "#34d399"];
 
 type BookGroup = ReturnType<typeof groupByProvider>[number] & {
   cash: number;
@@ -92,7 +93,7 @@ export function PortfolioPage() {
     [books],
   );
 
-  if (!data) return <div className="text-mute">Yükleniyor…</div>;
+  if (!data) return <Loading />;
   const ccy = data.summary.currency;
   const bookNames = books.map((b) => b.provider);
 
@@ -100,22 +101,22 @@ export function PortfolioPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-xl font-semibold">Portföy</h1>
+          <h1 className="display text-2xl font-bold">Portföy</h1>
           <p className="text-xs text-mute mt-0.5">
-            Hesap seç → detay · tablo: <Link to="/positions" className="text-accent">Pozisyonlar</Link>
+            Hesap seç → detay · tablo: <Link to="/positions" className="text-accent hover:underline">Pozisyonlar</Link>
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="rounded-lg border border-line px-3 py-2 text-sm text-mute hover:text-white"
+            className="btn-ghost"
             onClick={() => setCashEdit(active ? { provider: active.provider, amount: active.cash } : {})}
           >
             Nakit
           </button>
           <button
             type="button"
-            className="rounded-lg bg-accent/20 text-accent px-3 py-2 text-sm"
+            className="btn-primary"
             onClick={() => { setAddBook(active?.provider); setOpen(true); }}
           >
             + Pozisyon
@@ -144,7 +145,7 @@ export function PortfolioPage() {
 
       {/* Dağılım çubuğu */}
       {chartData.length > 0 && (
-        <section className="rounded-2xl border border-line bg-ink-900 p-4">
+        <section className="panel rounded-2xl p-4">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-medium">Dağılım</h2>
             <span className="text-[11px] text-mute">hesaba tıkla</span>
@@ -181,13 +182,13 @@ export function PortfolioPage() {
       )}
 
       {!books.length ? (
-        <div className="rounded-2xl border border-line bg-ink-900 px-4 py-10 text-center text-sm text-mute">
+        <div className="empty">
           Henüz pozisyon yok. Nakit veya pozisyon ekle.
         </div>
       ) : (
         <div className="grid lg:grid-cols-[minmax(240px,320px)_1fr] gap-4 items-start">
           {/* Hesap listesi */}
-          <aside className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+          <aside className="panel rounded-2xl overflow-hidden">
             <div className="px-4 py-3 border-b border-line text-[11px] uppercase tracking-wider text-mute">
               Hesaplar
             </div>
@@ -200,7 +201,7 @@ export function PortfolioPage() {
                     type="button"
                     onClick={() => setSelected(b.provider)}
                     className={`w-full text-left px-4 py-3.5 transition ${
-                      on ? "bg-ink-850" : "hover:bg-ink-850/50"
+                      on ? "bg-white/[0.05]" : "hover:bg-white/[0.03]"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -230,13 +231,13 @@ export function PortfolioPage() {
           </aside>
 
           {/* Seçili hesap detayı */}
-          <main className="rounded-2xl border border-line bg-ink-900 min-h-[320px]">
+          <main className="panel rounded-2xl min-h-[320px]">
             {active ? (
               <>
                 <div className="px-5 py-4 border-b border-line flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="text-[11px] uppercase tracking-wider text-mute">{providerKind(active.provider)}</div>
-                    <h2 className="text-xl font-semibold mt-0.5">{providerLabel(active.provider)}</h2>
+                    <h2 className="display text-xl font-bold mt-0.5">{providerLabel(active.provider)}</h2>
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                       <span className="text-mute">Değer <span className="text-white num ml-1">{formatMoney(active.bookValue, ccy, 0)}</span></span>
                       <span className="text-mute">Yatırılan <span className="text-white num ml-1">{formatMoney(active.invested, ccy, 0)}</span></span>
@@ -355,7 +356,7 @@ export function PortfolioPage() {
 
 function SummaryTile({ label, value, n, large }: { label: string; value: string; n?: number; large?: boolean }) {
   return (
-    <div className={`rounded-xl border border-line bg-ink-900 ${large ? "p-4 col-span-2 lg:col-span-1" : "p-3"}`}>
+    <div className={`rounded-xl border border-white/[0.06] bg-ink-900/80 ${large ? "p-4 col-span-2 lg:col-span-1" : "p-3"}`}>
       <div className="text-[10px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 num ${large ? "text-2xl font-semibold" : "text-base"} ${n != null ? pnlClass(n) : ""}`}>
         {value}
@@ -378,9 +379,9 @@ function PositionCard({
   onEdit: () => void;
 }) {
   return (
-    <article className="rounded-2xl border border-line bg-ink-850/40 p-4 flex flex-col gap-4 h-full hover:bg-ink-850/70 transition">
+    <article className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 flex flex-col gap-4 h-full hover:bg-white/[0.04] hover:border-accent/20 transition">
       <div>
-        <Link to={`/positions/${p.id}`} className="text-xl font-semibold hover:text-accent tracking-tight">
+        <Link to={`/positions/${p.id}`} className="display text-xl font-bold hover:text-accent tracking-tight">
           {p.asset}
         </Link>
         <div className="text-[11px] text-mute mt-0.5">{p.symbol} · {p.side}</div>

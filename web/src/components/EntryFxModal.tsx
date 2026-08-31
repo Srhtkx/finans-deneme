@@ -18,9 +18,9 @@ export function EntryFxModal({ position: p, liveFx, onClose, onSaved }: Props) {
   const usdPreview = fx > 0 && p.quoteAsset?.toUpperCase() === "TRY" ? costTry / fx : null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
       <form
-        className="w-full max-w-sm rounded-2xl border border-line bg-ink-900 p-5 space-y-3"
+        className="w-full max-w-sm panel rounded-2xl p-5 space-y-3"
         onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -66,7 +66,7 @@ export function EntryFxModal({ position: p, liveFx, onClose, onSaved }: Props) {
             type="number"
             step="any"
             min={0}
-            className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+            className="field mt-1"
             value={fx}
             onChange={(e) => setFx(Number(e.target.value))}
           />
@@ -83,8 +83,8 @@ export function EntryFxModal({ position: p, liveFx, onClose, onSaved }: Props) {
 
         {err && <div className="text-xs text-loss">{err}</div>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className="text-sm text-mute" onClick={onClose}>Vazgeç</button>
-          <button disabled={busy} className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm">
+          <button type="button" className="btn-ghost" onClick={onClose}>Vazgeç</button>
+          <button disabled={busy} className="btn-primary">
             {busy ? "Kaydediliyor…" : "Kaydet"}
           </button>
         </div>

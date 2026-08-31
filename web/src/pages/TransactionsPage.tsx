@@ -47,26 +47,26 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">İşlemler</h1>
+      <h1 className="display text-2xl font-bold">İşlemler</h1>
       <p className="text-xs text-mute">Pozisyon ekleme ve silme alış/satış olarak burada görünür. Portföylere göre ayrı listelenir.</p>
       <div className="flex flex-wrap gap-2">
-        <select className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm" value={provider} onChange={(e) => setProvider(e.target.value)}>
+        <select className="field !w-auto min-w-[10rem]" value={provider} onChange={(e) => setProvider(e.target.value)}>
           <option value="">Tüm portföyler</option>
           {books.map((b) => (
             <option key={b} value={b}>{providerLabel(b)}</option>
           ))}
         </select>
-        <input className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm" placeholder="Varlık" value={asset} onChange={(e) => setAsset(e.target.value)} />
-        <select className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
+        <input className="field !w-auto min-w-[10rem]" placeholder="Varlık" value={asset} onChange={(e) => setAsset(e.target.value)} />
+        <select className="field !w-auto min-w-[10rem]" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">Tüm tipler</option>
           {["BUY", "SELL", "DEPOSIT", "WITHDRAWAL", "FEE"].map((t) => (
             <option key={t}>{t}</option>
           ))}
         </select>
       </div>
-      {!rows.length && <div className="rounded-2xl border border-line bg-ink-900 px-4 py-8 text-center text-sm text-mute">İşlem yok</div>}
+      {!rows.length && <div className="empty">İşlem yok</div>}
       {groups.map((g) => (
-        <section key={g.book} className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+        <section key={g.book} className="panel rounded-2xl overflow-hidden">
           <div className="px-4 py-3 border-b border-line flex justify-between text-sm">
             <span className="font-medium">{providerLabel(g.book)}</span>
             <span className="text-mute">{g.list.length} işlem</span>
@@ -85,7 +85,7 @@ export function TransactionsPage() {
                   const symbol = t.symbol || `${t.asset}/USDT`;
                   const buy = t.type === "BUY" || t.side === "BUY";
                   return (
-                    <tr key={t.id} className="border-t border-line/70">
+                    <tr key={t.id} className="border-t border-white/[0.05] hover:bg-white/[0.03] transition-colors">
                       <td className="px-4 py-2.5 num text-mute">{new Date(t.executedAt).toLocaleString("tr-TR")}</td>
                       <td className="px-4 py-2.5">
                         <div className="font-medium">{t.asset}</div>

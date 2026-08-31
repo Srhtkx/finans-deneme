@@ -100,9 +100,9 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
       <form
-        className="w-full max-w-md rounded-2xl border border-line bg-ink-900 p-5 space-y-3"
+        className="w-full max-w-md panel rounded-2xl p-5 space-y-3"
         onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -158,7 +158,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
             <button
               key={id}
               type="button"
-              className={`rounded-md px-2 py-1.5 text-sm ${mode === id ? "bg-accent/20 text-accent" : "text-mute"}`}
+              className={`rounded-md px-2 py-1.5 text-sm transition ${mode === id ? "bg-accent/15 text-accent" : "text-mute hover:text-white"}`}
               onClick={() => switchMode(id)}
             >
               {label}
@@ -173,7 +173,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
           Portföy
           <input
             list="portfolio-books"
-            className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+            className="field mt-1"
             placeholder="Örn. MİDAS KRİPTO, OKX"
             value={form.source}
             onChange={(e) => setForm({ ...form, source: e.target.value })}
@@ -189,7 +189,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
           <label className="block text-xs text-mute">
             Hisse
             <select
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={form.asset}
               onChange={(e) => setForm({ ...form, asset: e.target.value, quoteAsset: "TRY" })}
             >
@@ -207,7 +207,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
             <label className="block text-xs text-mute">
               Fon ara
               <input
-                className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+                className="field mt-1"
                 placeholder="Kod veya ad (AFO, altın, teknoloji…)"
                 value={fundQ}
                 onChange={(e) => setFundQ(e.target.value)}
@@ -240,11 +240,11 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
           <>
             <label className="block text-xs text-mute">
               Varlık
-              <input className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white" value={form.asset} onChange={(e) => setForm({ ...form, asset: e.target.value })} />
+              <input className="field mt-1" value={form.asset} onChange={(e) => setForm({ ...form, asset: e.target.value })} />
             </label>
             <label className="block text-xs text-mute">
               Fiyat birimi
-              <input className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white" value={form.quoteAsset} onChange={(e) => setForm({ ...form, quoteAsset: e.target.value })} />
+              <input className="field mt-1" value={form.quoteAsset} onChange={(e) => setForm({ ...form, quoteAsset: e.target.value })} />
             </label>
           </>
         )}
@@ -252,11 +252,11 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-xs text-mute">
             {mode === "tefas" ? "Pay adedi" : "Miktar (lot)"}
-            <input type="number" step="any" className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })} />
+            <input type="number" step="any" className="field mt-1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })} />
           </label>
           <label className="block text-xs text-mute">
             Alış fiyatı {mode !== "manual" ? "(TRY)" : ""}
-            <input type="number" step="any" className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white" value={form.averageEntryPrice} onChange={(e) => setForm({ ...form, averageEntryPrice: Number(e.target.value) })} />
+            <input type="number" step="any" className="field mt-1" value={form.averageEntryPrice} onChange={(e) => setForm({ ...form, averageEntryPrice: Number(e.target.value) })} />
           </label>
         </div>
         {fxTry > 0 && (
@@ -270,7 +270,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
               <input
                 type="number"
                 step="any"
-                className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+                className="field mt-1"
                 placeholder={String(fxTry.toFixed(2))}
                 value={entryFx}
                 onChange={(e) => setEntryFx(e.target.value === "" ? "" : Number(e.target.value))}
@@ -303,7 +303,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
         <div className="grid grid-cols-2 gap-2">
           <label className="block text-xs text-mute">
             Tip
-            <select className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white" value={form.positionType} onChange={(e) => setForm({ ...form, positionType: e.target.value })}>
+            <select className="field mt-1" value={form.positionType} onChange={(e) => setForm({ ...form, positionType: e.target.value })}>
               {["MANUAL", "LONG", "SHORT", "SPOT"].map((t) => (
                 <option key={t}>{t}</option>
               ))}
@@ -311,7 +311,7 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
           </label>
           <label className="block text-xs text-mute">
             Yön
-            <select className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white" value={form.side} onChange={(e) => setForm({ ...form, side: e.target.value })}>
+            <select className="field mt-1" value={form.side} onChange={(e) => setForm({ ...form, side: e.target.value })}>
               <option>LONG</option>
               <option>SHORT</option>
             </select>
@@ -319,8 +319,8 @@ export function AddPositionModal({ onClose, onCreated, books = [], defaultBook }
         </div>
         {err && <div className="text-xs text-loss">{err}</div>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className="text-sm text-mute" onClick={onClose}>Vazgeç</button>
-          <button disabled={busy} className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm">
+          <button type="button" className="btn-ghost" onClick={onClose}>Vazgeç</button>
+          <button disabled={busy} className="btn-primary">
             {busy ? "Ekleniyor…" : "Ekle"}
           </button>
         </div>

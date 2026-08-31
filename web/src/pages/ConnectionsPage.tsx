@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loading } from "../components/Loading";
 import { api } from "../lib/api";
 
 interface ConnPayload {
@@ -34,15 +35,15 @@ export function ConnectionsPage() {
     load();
   }, []);
 
-  if (!data) return <div className="text-mute">Yükleniyor…</div>;
+  if (!data) return <Loading />;
 
   const statusOf = (id: string) => data.providerStatus?.find((s) => s.provider === id);
 
   return (
     <div className="space-y-5 max-w-3xl">
       <div className="flex justify-between items-center">
-        <h1 className="text-xl font-semibold">Bağlantılar</h1>
-        <button className="rounded-lg bg-accent/20 text-accent px-3 py-2 text-sm" onClick={() => setOpen(true)}>
+        <h1 className="display text-2xl font-bold">Bağlantılar</h1>
+        <button className="btn-primary" onClick={() => setOpen(true)}>
           + Connect Exchange
         </button>
       </div>
@@ -76,7 +77,7 @@ export function ConnectionsPage() {
                 : "bg-mute";
 
           return (
-            <div key={p.id} className="rounded-xl border border-line bg-ink-900 px-4 py-4 flex items-center justify-between gap-3">
+            <div key={p.id} className="rounded-xl border border-white/[0.06] bg-ink-900/80 px-4 py-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="font-medium">{p.name}</div>
                 <div className="text-xs text-mute mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -127,9 +128,9 @@ export function ConnectionsPage() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 bg-black/60 grid place-items-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4">
           <form
-            className="w-full max-w-md rounded-2xl border border-line bg-ink-900 p-5 space-y-3"
+            className="w-full max-w-md panel rounded-2xl p-5 space-y-3"
             onClick={(e) => e.stopPropagation()}
             onSubmit={async (e) => {
               e.preventDefault();
@@ -148,7 +149,7 @@ export function ConnectionsPage() {
             <label className="block text-xs text-mute">
               Provider
               <select
-                className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+                className="field mt-1"
                 value={form.provider}
                 onChange={(e) => setForm({ ...form, provider: e.target.value })}
               >
@@ -159,7 +160,7 @@ export function ConnectionsPage() {
             <label className="block text-xs text-mute">
               API Key
               <input
-                className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+                className="field mt-1"
                 value={form.apiKey}
                 onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
               />
@@ -168,7 +169,7 @@ export function ConnectionsPage() {
               API Secret
               <input
                 type="password"
-                className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+                className="field mt-1"
                 value={form.apiSecret}
                 onChange={(e) => setForm({ ...form, apiSecret: e.target.value })}
               />
@@ -177,7 +178,7 @@ export function ConnectionsPage() {
               <label className="block text-xs text-mute">
                 Passphrase
                 <input
-                  className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+                  className="field mt-1"
                   value={form.passphrase}
                   onChange={(e) => setForm({ ...form, passphrase: e.target.value })}
                 />
@@ -185,10 +186,10 @@ export function ConnectionsPage() {
             )}
             {msg && <div className="text-xs text-loss">{msg}</div>}
             <div className="flex justify-end gap-2">
-              <button type="button" className="text-sm text-mute" onClick={() => setOpen(false)}>
+              <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>
                 Vazgeç
               </button>
-              <button className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm">Kaydet</button>
+              <button className="btn-primary">Kaydet</button>
             </div>
           </form>
         </div>

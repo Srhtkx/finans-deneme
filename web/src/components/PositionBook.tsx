@@ -5,6 +5,7 @@ import { formatMoney, formatPct, pnlClass, providerLabel } from "../lib/format";
 import { applyLivePrice, groupByProvider, providerKind, totalsOf } from "../lib/positions";
 import { PriceCell } from "./PriceCell";
 import { AddPositionModal } from "./AddPositionModal";
+import { Loading } from "./Loading";
 import { ClosePositionModal } from "./ClosePositionModal";
 import { CashBalanceModal } from "./CashBalanceModal";
 import { EditPositionModal } from "./EditPositionModal";
@@ -60,7 +61,7 @@ export function PositionBook({ title }: { title: string }) {
     [data?.cashBalances],
   );
 
-  if (!data) return <div className="text-mute">Yükleniyor…</div>;
+  if (!data) return <Loading />;
   const ccy = data.summary.currency;
   const bookNames = [...new Set([
     ...groups.map((g) => g.provider),
@@ -70,17 +71,17 @@ export function PositionBook({ title }: { title: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-xl font-semibold">{title}</h1>
+        <h1 className="display text-2xl font-bold">{title}</h1>
         <div className="flex items-center gap-2">
           <Link to="/positions/closed" className="text-sm text-mute hover:text-white px-2 py-2">Kapananlar</Link>
           <button
             type="button"
-            className="rounded-lg border border-line px-3 py-2 text-sm text-mute hover:text-white"
+            className="btn-ghost"
             onClick={() => setCashEdit({})}
           >
             Nakit yaz
           </button>
-          <button className="rounded-lg bg-accent/20 text-accent px-3 py-2 text-sm" onClick={() => { setAddBook(undefined); setOpen(true); }}>
+          <button className="btn-primary" onClick={() => { setAddBook(undefined); setOpen(true); }}>
             + Pozisyon ekle
           </button>
         </div>
@@ -101,18 +102,18 @@ export function PositionBook({ title }: { title: string }) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <select className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm" value={sort} onChange={(e) => setSort(e.target.value as "pnl" | "value")}>
+        <select className="field !w-auto min-w-[10rem]" value={sort} onChange={(e) => setSort(e.target.value as "pnl" | "value")}>
           <option value="pnl">PnL'e göre</option>
           <option value="value">Değere göre</option>
         </select>
-        <select className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
+        <select className="field !w-auto min-w-[10rem]" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="all">Tüm tipler</option>
           {["SPOT", "LONG", "SHORT", "FUTURES", "PERPETUAL", "MANUAL"].map((t) => (
             <option key={t}>{t}</option>
           ))}
         </select>
         <input
-          className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm"
+          className="field !w-auto min-w-[12rem]"
           placeholder="Varlık ara"
           value={asset}
           onChange={(e) => setAsset(e.target.value)}
@@ -120,21 +121,21 @@ export function PositionBook({ title }: { title: string }) {
       </div>
 
       {groups.length === 0 && (
-        <div className="rounded-2xl border border-line bg-ink-900 px-4 py-8 text-center text-sm text-mute">
+        <div className="empty">
           Açık pozisyon yok. Nakit veya pozisyon ekleyebilirsin.
         </div>
       )}
 
       {groups.map((g) => {
-        const hidden = Boolean(collapsed[g.provider]);
+        const hidden = collapsed[g.provider] ?? true;
         const cash = cashByProvider.get(g.provider) ?? 0;
         const bookValue = g.value + cash;
         return (
-          <section key={g.provider} className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+          <section key={g.provider} className="panel rounded-2xl overflow-hidden">
             <button
               type="button"
               className="w-full px-4 py-3 flex flex-wrap items-center gap-3 text-left hover:bg-ink-850"
-              onClick={() => setCollapsed((s) => ({ ...s, [g.provider]: !s[g.provider] }))}
+              onClick={() => setCollapsed((s) => ({ ...s, [g.provider]: !(s[g.provider] ?? true) }))}
             >
               <ChevronDown size={16} className={`text-mute shrink-0 transition ${hidden ? "-rotate-90" : ""}`} />
               <div className="min-w-0 flex-1">
@@ -285,7 +286,7 @@ export function PositionBook({ title }: { title: string }) {
 
 function SummaryCard({ label, value, n }: { label: string; value: string; n?: number }) {
   return (
-    <div className="rounded-xl border border-line bg-ink-900 p-4">
+    <div className="rounded-xl border border-white/[0.06] bg-ink-900/80 p-4">
       <div className="text-[11px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 text-lg num ${n != null ? pnlClass(n) : ""}`}>{value}</div>
     </div>
@@ -313,7 +314,7 @@ function Row({
   onEdit: () => void;
 }) {
   return (
-    <tr className="border-t border-line/70 hover:bg-ink-850">
+    <tr className="border-t border-white/[0.05] hover:bg-white/[0.03] transition-colors">
       <td className="px-4 py-3">
         <Link to={`/positions/${p.id}`} className="font-medium">{p.asset}</Link>
         <div className="text-[11px] text-mute">{p.symbol}</div>

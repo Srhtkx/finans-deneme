@@ -31,11 +31,30 @@ export default function App() {
       .finally(() => setBoot(false));
   }, [setUser]);
 
-  if (boot) return <div className="min-h-screen grid place-items-center text-mute">Aether</div>;
+  if (boot) {
+    return (
+      <div className="min-h-screen grid place-items-center">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-accent/10 text-accent grid place-items-center shadow-glow">
+            <span className="display font-extrabold text-lg">Æ</span>
+          </div>
+          <div className="display mt-4 text-sm tracking-[0.35em] text-white/80">
+            AETHER
+          </div>
+          <div className="mt-3 h-0.5 w-24 mx-auto overflow-hidden rounded-full bg-white/10">
+            <div className="h-full w-1/2 bg-accent animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" /> : <LoginPage />} />
+      <Route
+        path="/login"
+        element={user ? <Navigate to="/" /> : <LoginPage />}
+      />
       <Route element={user ? <AppShell /> : <Navigate to="/login" />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/portfolio" element={<PortfolioPage />} />

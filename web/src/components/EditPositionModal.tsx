@@ -44,9 +44,9 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
   }, [quantity, averageEntryPrice, entryFxTry, liveFx, isTry, isUsd]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
       <form
-        className="w-full max-w-md rounded-2xl border border-line bg-ink-900 p-5 space-y-3 max-h-[90vh] overflow-auto"
+        className="w-full max-w-md panel rounded-2xl p-5 space-y-3 max-h-[90vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -92,7 +92,7 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
               type="number"
               step="any"
               min={0}
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
             />
@@ -103,7 +103,7 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
               type="number"
               step="any"
               min={0}
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={averageEntryPrice}
               onChange={(e) => setAverageEntryPrice(Number(e.target.value))}
             />
@@ -127,7 +127,7 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
               type="number"
               step="any"
               min={0}
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               placeholder={liveFx > 0 ? String(liveFx.toFixed(2)) : ""}
               value={entryFxTry}
               onChange={(e) => setEntryFxTry(e.target.value === "" ? "" : Number(e.target.value))}
@@ -169,7 +169,7 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
             <input
               type="number"
               step="any"
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={stopLoss}
               onChange={(e) => setStopLoss(e.target.value === "" ? "" : Number(e.target.value))}
             />
@@ -179,7 +179,7 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
             <input
               type="number"
               step="any"
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={takeProfit}
               onChange={(e) => setTakeProfit(e.target.value === "" ? "" : Number(e.target.value))}
             />
@@ -190,7 +190,7 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
           Not
           <textarea
             rows={2}
-            className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white resize-none"
+            className="field mt-1 resize-none"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -198,10 +198,10 @@ export function EditPositionModal({ position: p, liveFx, onClose, onSaved }: Pro
 
         {err && <div className="text-xs text-loss">{err}</div>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className="text-sm text-mute" onClick={onClose}>
+          <button type="button" className="btn-ghost" onClick={onClose}>
             Vazgeç
           </button>
-          <button disabled={busy} className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm">
+          <button disabled={busy} className="btn-primary">
             {busy ? "Kaydediliyor…" : "Kaydet"}
           </button>
         </div>

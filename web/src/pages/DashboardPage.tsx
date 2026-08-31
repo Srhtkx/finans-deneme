@@ -7,11 +7,12 @@ import { formatMoney, formatPct, pnlClass, providerLabel } from "../lib/format";
 import { useLiveSocket } from "../hooks/useLiveSocket";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import { PriceCell } from "../components/PriceCell";
+import { Loading } from "../components/Loading";
 import { ClosePositionModal } from "../components/ClosePositionModal";
 import { CashBalanceModal } from "../components/CashBalanceModal";
 import type { PortfolioPayload, PositionRow } from "../stores/app";
 
-const COLORS = ["#7dd3c0", "#e6c36a", "#6ea8fe", "#c4b5fd", "#f07178", "#94a3b8"];
+const COLORS = ["#5eead4", "#e6c36a", "#6ea8fe", "#c4b5fd", "#f07178", "#94a3b8"];
 
 export function DashboardPage() {
   const { data, load } = usePortfolioData();
@@ -52,7 +53,7 @@ export function DashboardPage() {
     return list;
   }, [data, pnlSort, pnlSortBy]);
 
-  if (!data) return <div className="text-mute">Yükleniyor…</div>;
+  if (!data) return <Loading />;
   const { summary, risk, allocations, positions, connections, cashBalances = [] } = data;
   const cashBooks = [...new Set([
     ...positions.map((p) => p.provider),
@@ -69,18 +70,23 @@ export function DashboardPage() {
   return (
     <div className="space-y-5">
       <ProviderBanners connections={connections} />
-      <section className="rounded-2xl border border-line bg-ink-900 p-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div>
-          <div className="text-xs uppercase tracking-[0.18em] text-mute">Toplam Portföy</div>
-          <div className="mt-2 text-4xl md:text-5xl font-semibold num">{formatMoney(summary.totalValue, summary.currency)}</div>
+      <section className="hero-glow panel rounded-2xl p-6 md:p-7 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div className="relative">
+          <div className="text-[11px] uppercase tracking-[0.22em] text-mute">Toplam Portföy</div>
+          <div className="mt-2 text-4xl md:text-[52px] font-semibold num tracking-tight leading-none">
+            {formatMoney(summary.totalValue, summary.currency)}
+          </div>
+          <div className="mt-3 text-xs text-mute">
+            {summary.openPositions} açık pozisyon · {formatMoney(summary.invested, summary.currency, 0)} yatırılan
+          </div>
         </div>
-        <div className="text-right space-y-2">
-          <div>
+        <div className="relative text-left md:text-right space-y-3">
+          <div className="inline-flex md:flex flex-col rounded-xl border border-white/[0.06] bg-black/20 px-4 py-3">
             <div className="text-[10px] uppercase tracking-wider text-mute">Günlük getiri</div>
             <div className={`text-xl num ${pnlClass(summary.todayPnl)}`}>
               {summary.todayPnl >= 0 ? "+" : ""}
               {formatMoney(summary.todayPnl, summary.currency, 0)}
-              <span className="text-sm ml-2">{formatPct(summary.dailyChangePct ?? 0)}</span>
+              <span className="text-sm ml-2 opacity-80">{formatPct(summary.dailyChangePct ?? 0)}</span>
             </div>
           </div>
           <div>
@@ -107,7 +113,7 @@ export function DashboardPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
         <Mini label="Portföy" value={formatMoney(summary.totalValue, summary.currency, 0)} />
         <Mini label="Yatırılan" value={formatMoney(summary.invested, summary.currency, 0)} />
-        <button type="button" className="text-left rounded-xl border border-line bg-ink-900 p-3 hover:bg-ink-850" onClick={() => { setCashPrefill({}); setCashOpen(true); }}>
+        <button type="button" className="text-left rounded-xl border border-white/[0.06] bg-ink-900/70 p-3 hover:bg-ink-850/80 transition" onClick={() => { setCashPrefill({}); setCashOpen(true); }}>
           <div className="text-[10px] uppercase tracking-wider text-mute">Nakit · düzenle</div>
           <div className="mt-1 text-sm num">{formatMoney(summary.cash, summary.currency, 0)}</div>
         </button>
@@ -121,7 +127,7 @@ export function DashboardPage() {
       </div>
 
       {cashBalances.length > 0 && (
-        <section className="rounded-2xl border border-line bg-ink-900 p-4">
+        <section className="panel rounded-2xl p-4">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-medium">Nakit bakiyeler</h2>
             <button type="button" className="text-xs text-accent" onClick={() => { setCashPrefill({}); setCashOpen(true); }}>+ / düzenle</button>
@@ -142,7 +148,7 @@ export function DashboardPage() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-line bg-ink-900 p-5">
+      <section className="panel rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
           <div>
             <h2 className="text-sm font-medium">Portföy Performansı</h2>
@@ -153,12 +159,12 @@ export function DashboardPage() {
               </div>
             )}
           </div>
-          <div className="flex gap-1">
+          <div className="seg">
             {["1D", "1W", "1M", "3M", "6M", "1Y", "ALL"].map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={`px-2 py-1 text-[11px] rounded ${range === r ? "bg-ink-700 text-white" : "text-mute hover:text-white"}`}
+                className={`px-2.5 py-1 text-[11px] rounded-md transition ${range === r ? "bg-accent/15 text-accent" : "text-mute hover:text-white"}`}
               >
                 {r}
               </button>
@@ -171,17 +177,17 @@ export function DashboardPage() {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7dd3c0" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#7dd3c0" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#5eead4" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#5eead4" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="t" hide />
                 <YAxis hide domain={["dataMin", "dataMax"]} />
                 <Tooltip
-                  contentStyle={{ background: "#111318", border: "1px solid #262b36" }}
+                  contentStyle={{ background: "#0c0e13", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}
                   formatter={(v: number) => formatMoney(v, summary.currency, 0)}
                 />
-                <Area type="monotone" dataKey="v" stroke="#7dd3c0" fill="url(#pv)" strokeWidth={1.5} />
+                <Area type="monotone" dataKey="v" stroke="#5eead4" fill="url(#pv)" strokeWidth={1.5} />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
@@ -189,7 +195,7 @@ export function DashboardPage() {
           )}
         </div>
         <div className="mt-2 text-[11px] text-mute">
-          Mevcut açık pozisyonların geçmiş piyasa fiyatlarıyla. Dönem başı {perf ? formatMoney(perf.startValue, summary.currency, 0) : "—"}
+          Pozisyon açılışından ve yatırılan tutardan. Dönem başı {perf ? formatMoney(perf.startValue, summary.currency, 0) : "—"}
         </div>
       </section>
 
@@ -199,7 +205,7 @@ export function DashboardPage() {
         <RiskCard risk={risk} currency={summary.currency} />
       </div>
 
-      <section className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+      <section className="panel rounded-2xl overflow-hidden">
         <div className="px-5 py-3 text-sm font-medium border-b border-line flex items-center justify-between">
           <span>Açık Pozisyonlar</span>
           <div className="flex items-center gap-3">
@@ -251,7 +257,7 @@ export function DashboardPage() {
           </thead>
           <tbody>
             {openRows.map((p) => (
-              <tr key={p.id} className="border-t border-line/70 hover:bg-ink-850">
+              <tr key={p.id} className="border-t border-white/[0.05] hover:bg-white/[0.03] transition-colors">
                 <td className="px-4 py-2.5">
                   <Link to={`/positions/${p.id}`} className="font-medium">{p.asset}</Link>
                 </td>
@@ -309,8 +315,10 @@ export function DashboardPage() {
 }
 
 function Stat({ label, value, n }: { label: string; value: string; n: number }) {
+  const tone = n > 0 ? "from-gain/20" : n < 0 ? "from-loss/20" : "from-white/10";
   return (
-    <div className="rounded-xl border border-line bg-ink-900 p-4">
+    <div className="relative overflow-hidden rounded-xl border border-white/[0.06] bg-ink-900/80 p-4">
+      <div className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${tone} to-transparent`} />
       <div className="text-[11px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 text-lg num ${pnlClass(n)}`}>{value}</div>
     </div>
@@ -319,7 +327,7 @@ function Stat({ label, value, n }: { label: string; value: string; n: number }) 
 
 function Mini({ label, value, n }: { label: string; value: string; n?: number }) {
   return (
-    <div className="rounded-xl border border-line bg-ink-900 p-3">
+    <div className="rounded-xl border border-white/[0.06] bg-ink-900/70 p-3 hover:bg-ink-850/80 transition">
       <div className="text-[10px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 text-sm num ${n != null ? pnlClass(n) : ""}`}>{value}</div>
     </div>
@@ -337,7 +345,7 @@ function Donut({
 }) {
   const chart = useMemo(() => rows.slice(0, 6), [rows]);
   return (
-    <div className="rounded-2xl border border-line bg-ink-900 p-5">
+    <div className="panel rounded-2xl p-5">
       <h3 className="text-sm font-medium mb-3">{title}</h3>
       <div className="h-44">
         <ResponsiveContainer>
@@ -368,7 +376,7 @@ function Donut({
 
 function RiskCard({ risk, currency }: { risk: PortfolioPayload["risk"]; currency: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-ink-900 p-5">
+    <div className="panel rounded-2xl p-5">
       <div className="flex items-start justify-between">
         <h3 className="text-sm font-medium">Risk Skoru</h3>
         <span title={risk.explanation} className="text-[11px] text-mute cursor-help">

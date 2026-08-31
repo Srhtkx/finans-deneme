@@ -38,9 +38,9 @@ export function ClosePositionModal({ position: p, currency, onClose, onDone }: P
   }, [quantity, exitPrice, commission, tax, p]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
       <form
-        className="w-full max-w-md rounded-2xl border border-line bg-ink-900 p-5 space-y-3 max-h-[90vh] overflow-auto"
+        className="w-full max-w-md panel rounded-2xl p-5 space-y-3 max-h-[90vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
@@ -79,7 +79,7 @@ export function ClosePositionModal({ position: p, currency, onClose, onDone }: P
             <input
               type="number"
               step="any"
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={quantity}
               max={p.quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
@@ -90,7 +90,7 @@ export function ClosePositionModal({ position: p, currency, onClose, onDone }: P
             <input
               type="number"
               step="any"
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={exitPrice}
               onChange={(e) => setExitPrice(Number(e.target.value))}
             />
@@ -113,7 +113,7 @@ export function ClosePositionModal({ position: p, currency, onClose, onDone }: P
               type="number"
               step="any"
               min={0}
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={commission}
               onChange={(e) => setCommission(Number(e.target.value))}
             />
@@ -124,7 +124,7 @@ export function ClosePositionModal({ position: p, currency, onClose, onDone }: P
               type="number"
               step="any"
               min={0}
-              className="mt-1 w-full bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm text-white"
+              className="field mt-1"
               value={tax}
               onChange={(e) => setTax(Number(e.target.value))}
             />
@@ -164,8 +164,8 @@ export function ClosePositionModal({ position: p, currency, onClose, onDone }: P
         )}
         {err && <div className="text-xs text-loss">{err}</div>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className="text-sm text-mute" onClick={onClose}>Vazgeç</button>
-          <button disabled={busy} className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm">
+          <button type="button" className="btn-ghost" onClick={onClose}>Vazgeç</button>
+          <button disabled={busy} className="btn-primary">
             {busy ? "Satılıyor…" : "Satışı onayla"}
           </button>
         </div>

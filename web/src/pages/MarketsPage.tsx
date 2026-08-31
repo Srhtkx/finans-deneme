@@ -7,9 +7,9 @@ import { usePriceStore } from "../stores/app";
 
 function Table({ rows }: { rows: Ticker[] }) {
   return (
-    <div className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+    <div className="panel rounded-2xl overflow-hidden">
       <table className="w-full text-sm">
-        <thead className="text-[11px] uppercase tracking-wider text-mute">
+        <thead className="text-[11px] uppercase tracking-wider text-mute bg-white/[0.02]">
           <tr>
             {["Sembol", "Bid", "Ask", "Last", "24s", "High", "Low", "Hacim"].map((h) => (
               <th key={h} className="px-4 py-3 text-left font-medium">{h}</th>
@@ -18,7 +18,7 @@ function Table({ rows }: { rows: Ticker[] }) {
         </thead>
         <tbody>
           {rows.map((t) => (
-            <tr key={t.symbol} className="border-t border-line/70">
+            <tr key={t.symbol} className="border-t border-white/[0.05] hover:bg-white/[0.03] transition-colors">
               <td className="px-4 py-2.5 font-medium">
                 {t.symbol}
                 <div className="text-[11px] text-mute font-normal">
@@ -72,7 +72,12 @@ export function MarketsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Piyasalar</h1>
+      <div>
+        <h1 className="display text-2xl font-bold">Piyasalar</h1>
+        <p className="text-xs text-mute mt-1">
+          {crypto.length + bist.length + tefas.length} sembol · fiyatlar canlı ticker ile güncellenir
+        </p>
+      </div>
       <section className="space-y-2">
         <h2 className="text-sm font-medium text-mute">Kripto</h2>
         <Table rows={crypto} />

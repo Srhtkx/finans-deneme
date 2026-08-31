@@ -5,7 +5,7 @@ import { prisma } from "../prisma.js";
 import { resolvePositionBook } from "../lib/positionBook.js";
 import { getKlinesWithFallback } from "./marketData.js";
 import { markPosition, buildSummary, sumManualCashUsd } from "./portfolio.js";
-import { positionValueUsd, usdToBase } from "./fx.js";
+import { positionValueUsd, usdToBase, usdBasisReturn } from "./fx.js";
 import { logger } from "../logger.js";
 
 export type PerfPoint = { t: number; v: number };
@@ -52,6 +52,42 @@ function bucketOf(ms: number, bucketMs: number) {
   return Math.floor(ms / bucketMs) * bucketMs;
 }
 
+/** Grafik, seçilen aralık ile ilk pozisyon açılışının ilerisinden başlar. */
+export function clipPerformanceStart(rangeStartMs: number, openedAts: number[]): number {
+  if (!openedAts.length) return rangeStartMs;
+  return Math.max(rangeStartMs, Math.min(...openedAts));
+}
+
+/** Kova, pozisyon açılmadan önce bitiyorsa o anda henüz elde yok. */
+export function holdingAt(openedAtMs: number, bucketStartMs: number, bucketMs: number): boolean {
+  return openedAtMs <= bucketStartMs + bucketMs;
+}
+
+/** Pozisyonun grafikte ilk göründüğü kova (maliyet bu kovada yazılır). */
+export function enterBucket(openedAtMs: number, startBucket: number, bucketMs: number): number {
+  return Math.max(bucketOf(openedAtMs, bucketMs), startBucket);
+}
+
+/** Dashboard’daki “Yatırılan” ile aynı maliyet (TRY’de alım kuru kilitli). */
+export function investedInBase(p: Position, currency: string): number {
+  if (STABLECOINS.has(p.asset)) return usdToBase(p.quantity, currency);
+  const u = usdBasisReturn({
+    quantity: p.quantity,
+    averageEntry: p.averageEntryPrice,
+    currentPrice: p.currentPrice || p.averageEntryPrice,
+    quoteAsset: p.quoteAsset,
+    side: p.side,
+    entryFxTry: p.entryFxTry,
+  });
+  if (currency === "TRY") return u.investedUsd * u.entryFxTry;
+  return usdToBase(u.investedUsd, currency);
+}
+
+function markToMarketBase(p: Position, price: number, currency: string): number {
+  if (STABLECOINS.has(p.asset)) return usdToBase(p.quantity, currency);
+  return usdToBase(positionValueUsd(p.quantity, price, p.quoteAsset), currency);
+}
+
 async function candlesForPosition(p: Position, interval: string, limit: number): Promise<Candle[]> {
   if (STABLECOINS.has(p.asset)) {
     const now = Date.now();
@@ -72,7 +108,7 @@ async function candlesForPosition(p: Position, interval: string, limit: number):
   }
 }
 
-/** Reconstruct mark-to-market portfolio value from current holdings + market history. */
+/** Yatırılan tutardan başlayıp açık pozisyonların piyasa değeriyle devam eder. */
 export async function buildPerformanceSeries(userId: string, range: string) {
   const user = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
@@ -82,26 +118,30 @@ export async function buildPerformanceSeries(userId: string, range: string) {
   const open = (portfolio?.positions ?? []).filter((p) => !p.closedAt);
   const currency = user.baseCurrency;
   const days = rangeToDays(range);
-  const since = Date.now() - days * 86_400_000;
+  const rangeStart = Date.now() - days * 86_400_000;
+  const since = clipPerformanceStart(
+    rangeStart,
+    open.map((p) => p.openedAt.getTime()),
+  );
   const { interval, limit, bucketMs } = candlePlan(range);
 
   const marked = open.map(markPosition);
   const summary = await buildSummary(userId, marked);
   const nowPoint: PerfPoint = { t: Date.now(), v: summary.totalValue };
   const manualCashUsd = await sumManualCashUsd(userId);
+  const cashBase = usdToBase(manualCashUsd, currency);
 
   if (!open.length && manualCashUsd <= 0) {
     return emptyResult(range, nowPoint);
   }
 
   if (!open.length) {
-    const v = usdToBase(manualCashUsd, currency);
     return {
       range,
-      series: [{ t: since, v }, nowPoint],
-      change: nowPoint.v - v,
-      changePct: v ? ((nowPoint.v - v) / v) * 100 : 0,
-      startValue: v,
+      series: [{ t: since, v: cashBase }, nowPoint],
+      change: nowPoint.v - cashBase,
+      changePct: cashBase ? ((nowPoint.v - cashBase) / cashBase) * 100 : 0,
+      startValue: cashBase,
       endValue: nowPoint.v,
       source: "cash" as const,
     };
@@ -118,6 +158,8 @@ export async function buildPerformanceSeries(userId: string, range: string) {
       }
       return {
         position: p,
+        openedAtMs: p.openedAt.getTime(),
+        cost: investedInBase(p, currency),
         byBucket,
         ordered: [...byBucket.keys()].sort((a, b) => a - b),
         last: p.currentPrice || p.averageEntryPrice,
@@ -125,19 +167,29 @@ export async function buildPerformanceSeries(userId: string, range: string) {
     }),
   );
 
+  const startBucket = bucketOf(since, bucketMs);
+  const costBasis = histories.reduce((s, h) => s + h.cost, 0) + cashBase;
+
   const times = new Set<number>();
   for (const h of histories) {
+    const openedBucket = enterBucket(h.openedAtMs, startBucket, bucketMs);
+    if (openedBucket > startBucket) times.add(openedBucket);
     for (const t of h.byBucket.keys()) {
-      if (t >= bucketOf(since, bucketMs)) times.add(t);
+      if (t > startBucket) times.add(t);
     }
   }
-  const ordered = [...times].sort((a, b) => a - b);
-  if (!ordered.length) return emptyResult(range, nowPoint);
+  const ordered = [...times].filter((t) => t > startBucket).sort((a, b) => a - b);
 
-  const series: PerfPoint[] = [];
+  const series: PerfPoint[] = [{ t: since, v: costBasis }];
   for (const t of ordered) {
-    let usd = 0;
+    let v = cashBase;
     for (const h of histories) {
+      if (!holdingAt(h.openedAtMs, t, bucketMs)) continue;
+      const enter = enterBucket(h.openedAtMs, startBucket, bucketMs);
+      if (t <= enter) {
+        v += h.cost;
+        continue;
+      }
       let px: number | undefined = h.byBucket.get(t);
       if (px == null) {
         for (let i = h.ordered.length - 1; i >= 0; i--) {
@@ -149,17 +201,14 @@ export async function buildPerformanceSeries(userId: string, range: string) {
         }
       }
       px = px ?? h.last;
-      if (STABLECOINS.has(h.position.asset)) usd += h.position.quantity;
-      else usd += positionValueUsd(h.position.quantity, px, h.position.quoteAsset);
+      v += markToMarketBase(h.position, px, currency);
     }
-    usd += manualCashUsd;
-    series.push({ t, v: usdToBase(usd, currency) });
+    series.push({ t, v });
   }
 
-  if (!series.length) return emptyResult(range, nowPoint);
   series.push(nowPoint);
 
-  const startValue = series[0]?.v ?? nowPoint.v;
+  const startValue = costBasis;
   const endValue = nowPoint.v;
   const change = endValue - startValue;
   const changePct = startValue ? (change / startValue) * 100 : 0;

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { formatMoney, formatPct, formatUsd, pnlClass } from "../lib/format";
 import { CandleChart } from "../components/CandleChart";
+import { Loading } from "../components/Loading";
 import { ClosePositionModal } from "../components/ClosePositionModal";
 import { EditPositionModal } from "../components/EditPositionModal";
 import { PriceCell } from "../components/PriceCell";
@@ -26,21 +27,25 @@ export function PositionDetailPage() {
     void api<{ candles: typeof candles }>(`/api/positions/${id}/candles?interval=1h`).then((r) => setCandles(r.candles));
   }, [id]);
 
-  if (!pos) return <div className="text-mute">{err || "Yükleniyor…"}</div>;
+  if (!pos) return err ? <div className="text-loss text-sm">{err}</div> : <Loading />;
 
   return (
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="text-xs text-mute uppercase tracking-widest">{pos.provider}</div>
-          <h1 className="text-3xl font-semibold mt-1">{pos.symbol}</h1>
+          <h1 className="display text-3xl font-bold mt-1">{pos.symbol}</h1>
           <div className="text-mute">{pos.positionType} · {pos.side} {pos.leverage > 1 ? `· ${pos.leverage}x` : ""}</div>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-ink-850" onClick={() => setEditOpen(true)}>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => setEditOpen(true)}
+          >
             Düzenle
           </button>
-          <button type="button" className="rounded-lg bg-accent/20 text-accent px-4 py-2 text-sm" onClick={() => setSellOpen(true)}>
+          <button type="button" className="btn-primary" onClick={() => setSellOpen(true)}>
             Sat / Kapat
           </button>
         </div>
@@ -104,7 +109,7 @@ export function PositionDetailPage() {
 
 function Fact({ label, value, n }: { label: string; value: ReactNode; n?: number }) {
   return (
-    <div className="rounded-xl border border-line bg-ink-900 p-4">
+    <div className="rounded-xl border border-white/[0.06] bg-ink-900/80 p-4">
       <div className="text-[11px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 num ${n != null ? pnlClass(n) : ""}`}>{value}</div>
     </div>

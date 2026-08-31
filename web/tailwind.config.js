@@ -5,21 +5,25 @@ export default {
     extend: {
       fontFamily: {
         sans: ["DM Sans", "ui-sans-serif", "system-ui"],
+        display: ["Syne", "DM Sans", "ui-sans-serif", "system-ui"],
         mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
       colors: {
         ink: {
-          950: "#07080a",
-          900: "#0c0d10",
-          850: "#111318",
-          800: "#171a21",
-          700: "#1e222b",
+          950: "#06080c",
+          900: "#0c0e13",
+          850: "#12151c",
+          800: "#181c25",
+          700: "#222734",
         },
-        line: "#262b36",
+        line: "#2a3140",
         mute: "#8b93a7",
         gain: "#3dd68c",
         loss: "#f07178",
-        accent: "#7dd3c0",
+        accent: "#5eead4",
+      },
+      boxShadow: {
+        glow: "0 0 40px -12px rgba(94, 234, 212, 0.35)",
       },
     },
   },

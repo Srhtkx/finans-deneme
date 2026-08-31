@@ -4,11 +4,12 @@ import { Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart, ResponsiveContaine
 import { api } from "../lib/api";
 import { formatMoney, formatPct, pnlClass, providerLabel } from "../lib/format";
 import { groupByProvider, providerKind } from "../lib/positions";
+import { Loading } from "../components/Loading";
 import { useLiveSocket } from "../hooks/useLiveSocket";
 import { usePortfolioData } from "../hooks/usePortfolioData";
 import type { PortfolioPayload } from "../stores/app";
 
-const COLORS = ["#7dd3c0", "#e6c36a", "#6ea8fe", "#c4b5fd", "#f07178", "#94a3b8", "#fb923c", "#34d399"];
+const COLORS = ["#5eead4", "#e6c36a", "#6ea8fe", "#c4b5fd", "#f07178", "#94a3b8", "#fb923c", "#34d399"];
 
 const LEVEL_TR: Record<string, string> = {
   LOW: "Düşük",
@@ -41,7 +42,7 @@ export function AnalyticsPage() {
 
   const analysis = useMemo(() => (data ? analyzePortfolio(data) : null), [data]);
 
-  if (!data || !analysis) return <div className="text-mute">Yükleniyor…</div>;
+  if (!data || !analysis) return <Loading />;
 
   const { summary, risk, allocations, positions } = data;
   const ccy = summary.currency;
@@ -61,7 +62,7 @@ export function AnalyticsPage() {
     <div className="space-y-5">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-xl font-semibold">Analiz</h1>
+          <h1 className="display text-2xl font-bold">Analiz</h1>
           <p className="text-sm text-mute mt-1">Dağılım, risk, getiri ve kur etkisi</p>
         </div>
         <div className="text-right text-xs text-mute">
@@ -84,7 +85,7 @@ export function AnalyticsPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">
-        <section className="lg:col-span-2 rounded-2xl border border-line bg-ink-900 p-5">
+        <section className="lg:col-span-2 panel rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
             <div>
               <h2 className="text-sm font-medium">Portföy performansı</h2>
@@ -95,13 +96,13 @@ export function AnalyticsPage() {
                 </div>
               )}
             </div>
-            <div className="flex gap-1">
+            <div className="seg">
               {["1D", "1W", "1M", "3M", "6M", "1Y", "ALL"].map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRange(r)}
-                  className={`px-2 py-1 text-[11px] rounded ${range === r ? "bg-ink-700 text-white" : "text-mute hover:text-white"}`}
+                  className={`px-2.5 py-1 text-[11px] rounded-md transition ${range === r ? "bg-accent/15 text-accent" : "text-mute hover:text-white"}`}
                 >
                   {r}
                 </button>
@@ -114,26 +115,27 @@ export function AnalyticsPage() {
                 <AreaChart data={chartData}>
                   <defs>
                     <linearGradient id="an-pv" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#7dd3c0" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#7dd3c0" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#5eead4" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#5eead4" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="t" hide />
                   <YAxis hide domain={["dataMin", "dataMax"]} />
                   <Tooltip
-                    contentStyle={{ background: "#111318", border: "1px solid #262b36" }}
+                    contentStyle={{ background: "#0c0e13", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}
                     formatter={(v: number) => formatMoney(v, ccy, 0)}
                   />
-                  <Area type="monotone" dataKey="v" stroke="#7dd3c0" fill="url(#an-pv)" strokeWidth={1.5} />
+                  <Area type="monotone" dataKey="v" stroke="#5eead4" fill="url(#an-pv)" strokeWidth={1.5} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
               <div className="h-full grid place-items-center text-sm text-mute">Performans verisi yükleniyor…</div>
             )}
           </div>
+          <div className="mt-2 text-[11px] text-mute">Yatırılan tutardan itibaren</div>
         </section>
 
-        <section className="rounded-2xl border border-line bg-ink-900 p-5 flex flex-col">
+        <section className="panel rounded-2xl p-5 flex flex-col">
           <div className="flex items-start justify-between">
             <h2 className="text-sm font-medium">Risk skoru</h2>
             <span className={`text-xs ${levelColor}`}>{LEVEL_TR[risk.level] ?? risk.level}</span>
@@ -181,7 +183,7 @@ export function AnalyticsPage() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
-        <section className="rounded-2xl border border-line bg-ink-900 p-5">
+        <section className="panel rounded-2xl p-5">
           <h2 className="text-sm font-medium mb-3">PnL liderleri</h2>
           <div className="h-48 mb-3">
             {analysis.pnlBars.length ? (
@@ -190,12 +192,12 @@ export function AnalyticsPage() {
                   <XAxis type="number" hide />
                   <YAxis type="category" dataKey="name" width={56} tick={{ fill: "#94a3b8", fontSize: 11 }} />
                   <Tooltip
-                    contentStyle={{ background: "#111318", border: "1px solid #262b36" }}
+                    contentStyle={{ background: "#0c0e13", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}
                     formatter={(v: number) => formatMoney(v, ccy, 0)}
                   />
                   <Bar dataKey="pnl" radius={[0, 4, 4, 0]}>
                     {analysis.pnlBars.map((r) => (
-                      <Cell key={r.name} fill={r.pnl >= 0 ? "#7dd3c0" : "#f07178"} />
+                      <Cell key={r.name} fill={r.pnl >= 0 ? "#5eead4" : "#f07178"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -236,7 +238,7 @@ export function AnalyticsPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-line bg-ink-900 p-5 space-y-4">
+        <section className="panel rounded-2xl p-5 space-y-4">
           <h2 className="text-sm font-medium">Kur / USD etkisi</h2>
           <div className="grid grid-cols-2 gap-3">
             <Tile
@@ -289,7 +291,7 @@ export function AnalyticsPage() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
-        <section className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+        <section className="panel rounded-2xl overflow-hidden">
           <div className="px-5 py-3 border-b border-line text-sm font-medium">Konsantrasyon · en büyük paylar</div>
           <div className="overflow-auto">
             <table className="w-full text-sm">
@@ -303,7 +305,7 @@ export function AnalyticsPage() {
               </thead>
               <tbody>
                 {analysis.topHoldings.map((p) => (
-                  <tr key={p.id} className="border-t border-line/60 hover:bg-ink-850">
+                  <tr key={p.id} className="border-t border-white/[0.06] hover:bg-white/[0.03]">
                     <td className="px-4 py-2.5">
                       <Link to={`/positions/${p.id}`} className="font-medium hover:text-accent">
                         {p.asset}
@@ -329,7 +331,7 @@ export function AnalyticsPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-line bg-ink-900 overflow-hidden">
+        <section className="panel rounded-2xl overflow-hidden">
           <div className="px-5 py-3 border-b border-line text-sm font-medium">Hesap özeti</div>
           <div className="overflow-auto">
             <table className="w-full text-sm">
@@ -344,7 +346,7 @@ export function AnalyticsPage() {
               </thead>
               <tbody>
                 {analysis.books.map((b) => (
-                  <tr key={b.provider} className="border-t border-line/60">
+                  <tr key={b.provider} className="border-t border-white/[0.05] hover:bg-white/[0.03]">
                     <td className="px-4 py-2.5 font-medium">{providerLabel(b.provider)}</td>
                     <td className="px-4 py-2.5 text-mute text-xs">{providerKind(b.provider)}</td>
                     <td className="px-4 py-2.5 text-right num">{formatMoney(b.value, ccy, 0)}</td>
@@ -369,7 +371,7 @@ export function AnalyticsPage() {
       </div>
 
       {analysis.insights.length > 0 && (
-        <section className="rounded-2xl border border-line bg-ink-900 p-5">
+        <section className="panel rounded-2xl p-5">
           <h2 className="text-sm font-medium mb-3">Öne çıkanlar</h2>
           <ul className="space-y-2">
             {analysis.insights.map((t) => (
@@ -511,7 +513,7 @@ function analyzePortfolio(data: PortfolioPayload) {
 
 function Tile({ label, value, n }: { label: string; value: string; n?: number }) {
   return (
-    <div className="rounded-xl border border-line bg-ink-900 p-3">
+    <div className="rounded-xl border border-white/[0.06] bg-ink-900/80 p-3">
       <div className="text-[10px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 text-sm num ${n != null ? pnlClass(n) : ""}`}>{value}</div>
     </div>
@@ -529,7 +531,7 @@ function Donut({
 }) {
   const chart = useMemo(() => rows.filter((r) => r.value > 0).slice(0, 7), [rows]);
   return (
-    <div className="rounded-2xl border border-line bg-ink-900 p-5">
+    <div className="panel rounded-2xl p-5">
       <h3 className="text-sm font-medium mb-3">{title}</h3>
       <div className="h-40">
         {chart.length ? (

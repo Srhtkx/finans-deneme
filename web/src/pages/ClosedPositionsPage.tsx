@@ -90,7 +90,7 @@ export function ClosedPositionsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-xl font-semibold">Kapanan pozisyonlar</h1>
+        <h1 className="display text-2xl font-bold">Kapanan pozisyonlar</h1>
         <div className="flex items-center gap-3">
           {rows.length > 0 && (
             <button
@@ -118,14 +118,14 @@ export function ClosedPositionsPage() {
         <Card label="Zararlı" value={String(losses)} n={losses ? -1 : undefined} />
       </div>
 
-      <select className="bg-ink-800 border border-line rounded-lg px-3 py-2 text-sm" value={provider} onChange={(e) => setProvider(e.target.value)}>
+      <select className="field !w-auto min-w-[12rem]" value={provider} onChange={(e) => setProvider(e.target.value)}>
         <option value="">Tüm portföyler</option>
         {books.map((b) => (
           <option key={b} value={b}>{providerLabel(b)}</option>
         ))}
       </select>
 
-      <div className="rounded-2xl border border-line bg-ink-900 overflow-auto">
+      <div className="panel rounded-2xl overflow-auto">
         <table className="w-full text-sm min-w-[1100px]">
           <thead className="text-[11px] uppercase tracking-wider text-mute">
             <tr>
@@ -136,7 +136,7 @@ export function ClosedPositionsPage() {
           </thead>
           <tbody>
             {filtered.map((p) => (
-              <tr key={p.id} className="border-t border-line/70">
+              <tr key={p.id} className="border-t border-white/[0.05] hover:bg-white/[0.03] transition-colors">
                 <td className="px-4 py-2.5 num text-mute">{p.closedAt ? new Date(p.closedAt).toLocaleString("tr-TR") : "—"}</td>
                 <td className="px-4 py-2.5 text-mute">{providerLabel(p.provider)}</td>
                 <td className="px-4 py-2.5">
@@ -176,7 +176,7 @@ export function ClosedPositionsPage() {
 
 function Card({ label, value, n }: { label: string; value: string; n?: number }) {
   return (
-    <div className="rounded-xl border border-line bg-ink-900 p-4">
+    <div className="rounded-xl border border-white/[0.06] bg-ink-900/80 p-4">
       <div className="text-[11px] uppercase tracking-wider text-mute">{label}</div>
       <div className={`mt-1 text-lg num ${n != null ? pnlClass(n) : ""}`}>{value}</div>
     </div>
