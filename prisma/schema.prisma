@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  baseCurrency String   @default("TRY")
+  costMethod   String   @default("FIFO")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  connections         ExchangeConnection[]
+  portfolios          Portfolio[]
+  alerts              Alert[]
+  transactions        Transaction[]
+  portfolioSnapshots  PortfolioSnapshot[]
+  priceSnapshots      PriceSnapshot[]
+  cashBalances        CashBalance[]
+}
+
+model ExchangeConnection {
+  id                   String    @id @default(cuid())
+  userId               String
+  provider             String
+  label                String
+  apiKeyEncrypted      String?
+  apiSecretEncrypted   String?
+  passphraseEncrypted  String?
+  apiKeyMasked         String    @default("")
+  permissions          String    @default("READ_ONLY")
+  status               String    @default("disconnected")
+  lastSyncAt           DateTime?
+  lastSuccessAt        DateTime?
+  lastError            String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positions    Position[]
+  transactions Transaction[]
+
+  @@unique([userId, provider, label])
+  @@index([userId, provider])
+}
+
+model Portfolio {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  isDefault Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positions    Position[]
+  transactions Transaction[]
+  snapshots    PortfolioSnapshot[]
+  alerts       Alert[]
+
+  @@index([userId])
+}
+
+model Asset {
+  id          String  @id @default(cuid())
+  symbol      String  @unique
+  name        String
+  kind        String  @default("crypto")
+  coingeckoId String?
+}
+
+model CashBalance {
+  id        String   @id @default(cuid())
+  userId    String
+  provider  String
+  amount    Float    @default(0)
+  currency  String   @default("TRY")
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@index([userId])
+}
+
+model Position {
+  id                   String    @id @default(cuid())
+  portfolioId          String
+  provider             String
+  exchangeConnectionId String?
+  symbol               String
+  asset                String
+  quoteAsset           String    @default("USDT")
+  positionType         String
+  side                 String    @default("LONG")
+  quantity             Float
+  averageEntryPrice    Float
+  currentPrice         Float     @default(0)
+  investedAmount       Float     @default(0)
+  currentValue         Float     @default(0)
+  unrealizedPnl        Float     @default(0)
+  realizedPnl          Float     @default(0)
+  pnlPercent           Float     @default(0)
+  commission           Float     @default(0)
+  tax                  Float     @default(0)
+  /// USDTRY (veya USDTTRY) kuru alım anında; TRY varlıklar için USD maliyet hesabı
+  entryFxTry           Float?
+  leverage             Float     @default(1)
+  liquidationPrice     Float?
+  stopLoss             Float?
+  takeProfit           Float?
+  currency             String    @default("USD")
+  isManual             Boolean   @default(false)
+  notes                String?
+  openedAt             DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  closedAt             DateTime?
+
+  portfolio          Portfolio           @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  exchangeConnection ExchangeConnection? @relation(fields: [exchangeConnectionId], references: [id], onDelete: SetNull)
+
+  @@index([portfolioId, provider])
+  @@index([symbol])
+}
+
+model Transaction {
+  id                   String   @id @default(cuid())
+  userId               String
+  portfolioId          String
+  exchangeConnectionId String?
+  provider             String
+  externalId           String?
+  asset                String
+  symbol               String?
+  type                 String
+  side                 String?
+  quantity             Float
+  price                Float    @default(0)
+  fee                  Float    @default(0)
+  feeAsset             String?
+  total                Float    @default(0)
+  executedAt           DateTime
+  raw                  String?
+  createdAt            DateTime @default(now())
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio          Portfolio           @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  exchangeConnection ExchangeConnection? @relation(fields: [exchangeConnectionId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, externalId])
+  @@index([userId, executedAt])
+  @@index([asset, type])
+}
+
+model PriceSnapshot {
+  id        String   @id @default(cuid())
+  userId    String?
+  symbol    String
+  provider  String
+  bid       Float
+  ask       Float
+  last      Float
+  change24h Float
+  high24h   Float
+  low24h    Float
+  volume24h Float
+  timestamp DateTime
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([symbol, timestamp])
+}
+
+model PortfolioSnapshot {
+  id             String   @id @default(cuid())
+  userId         String
+  portfolioId    String
+  totalValue     Float
+  invested       Float
+  unrealizedPnl  Float
+  realizedPnl    Float
+  cash           Float
+  currency       String
+  breakdown      String
+  timestamp      DateTime
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId, timestamp])
+}
+
+model Alert {
+  id          String    @id @default(cuid())
+  userId      String
+  portfolioId String?
+  name        String
+  kind        String
+  symbol      String?
+  operator    String
+  threshold   Float
+  channel     String    @default("BROWSER")
+  enabled     Boolean   @default(true)
+  lastFiredAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([userId, enabled])
+}
+
+model ProviderStatus {
+  id              String    @id @default(cuid())
+  provider        String    @unique
+  status          String    @default("unknown")
+  lastSuccessAt   DateTime?
+  lastError       String?
+  lastMessage     String?
+  consecutiveFails Int      @default(0)
+  updatedAt       DateTime  @updatedAt
+}

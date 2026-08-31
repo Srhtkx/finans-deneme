@@ -1,0 +1,77 @@
+import { useEffect, useRef } from "react";
+import { CandlestickData, ColorType, createChart, IChartApi, IPriceLine, ISeriesApi, LineStyle } from "lightweight-charts";
+
+interface Props {
+  candles: { time: number; open: number; high: number; low: number; close: number }[];
+  entry?: number;
+  stopLoss?: number | null;
+  takeProfit?: number | null;
+  current?: number;
+}
+
+export function CandleChart({ candles, entry, stopLoss, takeProfit, current }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
+  const linesRef = useRef<IPriceLine[]>([]);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const chart = createChart(ref.current, {
+      layout: {
+        background: { type: ColorType.Solid, color: "#0c0d10" },
+        textColor: "#8b93a7",
+      },
+      grid: { vertLines: { color: "#1a1e27" }, horzLines: { color: "#1a1e27" } },
+      rightPriceScale: { borderColor: "#262b36" },
+      timeScale: { borderColor: "#262b36", timeVisible: true },
+      crosshair: { vertLine: { color: "#3d4658" }, horzLine: { color: "#3d4658" } },
+      width: ref.current.clientWidth,
+      height: 420,
+    });
+    const series = chart.addCandlestickSeries({
+      upColor: "#3dd68c",
+      downColor: "#f07178",
+      borderVisible: false,
+      wickUpColor: "#3dd68c",
+      wickDownColor: "#f07178",
+    });
+    chartRef.current = chart;
+    seriesRef.current = series;
+    const ro = new ResizeObserver(() => {
+      if (ref.current) chart.applyOptions({ width: ref.current.clientWidth });
+    });
+    ro.observe(ref.current);
+    return () => {
+      ro.disconnect();
+      chart.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const series = seriesRef.current;
+    if (!series) return;
+    const data: CandlestickData[] = candles.map((c) => ({
+      time: c.time as CandlestickData["time"],
+      open: c.open,
+      high: c.high,
+      low: c.low,
+      close: c.close,
+    }));
+    series.setData(data);
+    for (const line of linesRef.current) series.removePriceLine(line);
+    linesRef.current = [];
+    const add = (price: number | null | undefined, color: string, title: string) => {
+      if (!price) return;
+      linesRef.current.push(
+        series.createPriceLine({ price, color, lineWidth: 1, lineStyle: LineStyle.Dashed, title, axisLabelVisible: true }),
+      );
+    };
+    add(entry, "#e6c36a", "Entry");
+    add(stopLoss, "#f07178", "SL");
+    add(takeProfit, "#3dd68c", "TP");
+    add(current, "#7dd3c0", "Last");
+  }, [candles, entry, stopLoss, takeProfit, current]);
+
+  return <div ref={ref} className="w-full rounded-xl overflow-hidden border border-line" />;
+}

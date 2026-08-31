@@ -1,0 +1,16 @@
+node_modules
+dist
+build
+.env
+*.db
+*.db-journal
+.DS_Store
+coverage
+.vite
+server/dist
+web/dist
+prisma/*.db
+prisma/*.db-journal
+*.log
+.idea
+.vscode

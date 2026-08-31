@@ -1,0 +1,35 @@
+{
+  "name": "portfolio-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Multi-market digital asset portfolio tracking platform",
+  "workspaces": [
+    "server",
+    "web",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w shared && npm run build -w server && npm run build -w web",
+    "test": "npm run test -w server",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "npm run seed -w server",
+    "postinstall": "prisma generate",
+    "start": "npm run start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prisma": "^6.13.0",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.13.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "prisma": {
+    "seed": "npm run seed -w server"
+  }
+}
