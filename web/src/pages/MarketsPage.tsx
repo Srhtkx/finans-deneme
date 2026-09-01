@@ -85,7 +85,8 @@ export function MarketsPage() {
       <section className="space-y-2">
         <h2 className="text-sm font-medium text-mute">Borsa İstanbul</h2>
         <p className="text-[11px] text-mute">
-          Son seans kapanışı (İş Yatırım). Seans içinde Yahoo dakikalık basım gelebilirse o kullanılır. VERDA canlı kitap değildir.
+          Gecikmeli son fiyat (Sabah canlı borsa, tek istekte tüm hisse). Kapanış/OHLC: İş Yatırım.
+          Yahoo yalnızca seans overlay. VERDA canlı kitap değildir.
         </p>
         {bist.length ? <Table rows={bist} /> : <div className="text-xs text-mute">BIST fiyatları yükleniyor…</div>}
       </section>

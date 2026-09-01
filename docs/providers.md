@@ -141,15 +141,18 @@ Borsa İstanbul’s official live feed is **VERDA / DataStore** (paid, licensed)
 
 Public quotes used here:
 
-1. **İş Yatırım** JSON (primary) — the same `HisseTekil` feed their site uses for historical/session closes. Not HTML scraping, not VERDA.
-2. **Yahoo Finance** 1-minute chart (optional overlay) when not rate-limited, so an open session can replace yesterday’s close.
+1. **Sabah “canlı borsa” JSON** (primary last price) — delayed bulk quote for the whole BIST in one request. More stable than Yahoo; not VERDA, typically ~minutes delayed.
+2. **İş Yatırım** JSON — session closes and daily OHLC (`HisseTekil`). Cached ~5 minutes. Used when Sabah is missing a ticker, and for charts.
+3. **Yahoo Finance** 1-minute chart — last-resort ticker if both Sabah and İş miss the name; also optional chart data. Often 429, never required.
+
+Last successful ticker is kept in memory so a source blip does not wipe the quote.
 
 | Item | Value |
 | --- | --- |
-| REST | `https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse={TICKER}&startdate=dd-MM-yyyy&enddate=dd-MM-yyyy` |
-| Example | `THYAO` last `HGDG_KAPANIS` |
+| Last | `https://www.sabah.com.tr/json/canli-borsa-verileri` |
+| OHLC | `https://www.isyatirim.com.tr/_layouts/15/Isyatirim.Website/Common/Data.aspx/HisseTekil?hisse={TICKER}&startdate=dd-MM-yyyy&enddate=dd-MM-yyyy` |
 | Auth | none |
-| Delay | last completed BIST session (and delayed Yahoo print if overlay hits) |
+| Delay | delayed last (Sabah) + last completed session (İş Yatırım) |
 | Transport | REST poll ~20s |
 
 Mapped internally as `THYAO/TRY`. Prices are in **TRY** and converted to the portfolio base via FX (`quoteToUsd` ÷ TRY).

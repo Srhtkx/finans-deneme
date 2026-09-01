@@ -19,7 +19,7 @@ npm run dev
 - API: http://localhost:4000
 - Demo giriş: `demo@local` / `demo` (veya “Demo ile devam et”)
 
-`MOCK_MODE=true` (varsayılan) iken hesap/pozisyon verisi mock provider’lardan gelir; **public piyasa verisi** yine resmi Binance / OKX / CoinGecko REST+WebSocket uçlarından ve BIST için Yahoo Finance `.IS` chart API’sinden alınır. Gerçek borsa bakiyesi için `MOCK_MODE=false` yapıp Connections ekranından yalnızca **read** API anahtarı kaydedin.
+`MOCK_MODE=true` (varsayılan) iken hesap/pozisyon verisi mock provider’lardan gelir; **public piyasa verisi** yine resmi Binance / OKX / CoinGecko REST+WebSocket uçlarından alınır. BIST son fiyat **Sabah gecikmeli canlı borsa** + İş Yatırım kapanış (Yahoo isteğe bağlı overlay). Gerçek borsa bakiyesi için `MOCK_MODE=false` yapıp Connections ekranından yalnızca **read** API anahtarı kaydedin.
 
 ## Mimari
 

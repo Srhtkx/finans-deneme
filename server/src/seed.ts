@@ -25,7 +25,7 @@ async function seed() {
 
   await prisma.providerStatus.createMany({
     data: [
-      { provider: "bist", status: "ok", lastSuccessAt: new Date(), lastMessage: "yahoo .IS" },
+      { provider: "bist", status: "ok", lastSuccessAt: new Date(), lastMessage: "sabah delayed + iş yatırım" },
       { provider: "tefas", status: "ok", lastSuccessAt: new Date(), lastMessage: "ready" },
       { provider: "coingecko", status: "ok", lastSuccessAt: new Date(), lastMessage: "fx" },
     ],
